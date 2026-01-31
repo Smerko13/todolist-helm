@@ -1,0 +1,60 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ include "todolist.dbStatefulSetName" . }}
+  labels:
+    {{- include "todolist.commonLabels" . | nindent 4 }}
+spec:
+  serviceName: {{ include "todolist.dbHeadlessServiceName" . }}
+  replicas: 1
+  selector:
+    matchLabels:
+      app: {{ include "todolist.dbStatefulSetName" . }}
+  template:
+    metadata:
+      labels:
+        app: {{ include "todolist.dbStatefulSetName" . }}
+        {{- include "todolist.commonLabels" . | nindent 8 }}
+    spec:
+      containers:
+        - name: mariadb
+          image: "{{ .Values.images.mariadb.repository }}:{{ .Values.images.mariadb.tag }}"
+          imagePullPolicy: {{ .Values.images.mariadb.pullPolicy }}
+          ports:
+            - containerPort: 3306
+              name: mysql
+          env:
+            - name: MARIADB_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "todolist.secretName" . }}
+                  key: MY_SQL_ROOT_PASSWORD
+            - name: MARIADB_DATABASE
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "todolist.configMapName" . }}
+                  key: MYSQL_DATABASE
+            - name: MARIADB_USER
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "todolist.configMapName" . }}
+                  key: MYSQL_USER
+            - name: MARIADB_PASSWORD
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "todolist.configMapName" . }}
+                  key: MYSQL_PASSWORD
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/mysql
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: {{ .Values.mariadb.storage.size | quote }}
+        {{- if .Values.mariadb.storage.storageClassName }}
+        storageClassName: {{ .Values.mariadb.storage.storageClassName | quote }}
+        {{- end }}

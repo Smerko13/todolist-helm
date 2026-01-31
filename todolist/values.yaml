@@ -1,0 +1,98 @@
+nameOverride: ""
+fullnameOverride: ""
+
+images:
+  frontend:
+    repository: ghcr.io/bennyro-mta/todolist
+    tag: "1.10"
+    pullPolicy: IfNotPresent
+  api:
+    repository: ghcr.io/bennyro-mta/todos-api
+    tag: "1.2"
+    pullPolicy: IfNotPresent
+  webui:
+    repository: ghcr.io/bennyro-mta/todolist-vue
+    tag: "1.2"
+    pullPolicy: IfNotPresent
+  mariadb:
+    repository: mariadb
+    tag: "11"
+    pullPolicy: IfNotPresent
+
+replicaCount:
+  webui: 1
+  api: 1
+  frontend: 1
+
+service:
+  frontend:
+    type: LoadBalancer
+    port: 80
+    targetPort: 5000
+  webui:
+    type: LoadBalancer
+    port: 80
+    targetPort: 8080
+  api:
+    type: ClusterIP
+    port: 8080
+    targetPort: 8080
+  mariadb:
+    port: 3306
+
+
+env:
+  # Required by professor
+  USER: "Smerkovich-Daniel"
+  MYSQL_HOST: "backend"
+  MY_SQL_ROOT_PASSWORD: ""   
+  API_BASE_URL: "/todos"
+
+mysql:
+  database: "todolist"
+  user: "root"
+  table: "todos"
+
+mariadb:
+  storage:
+    size: 1Gi
+    storageClassName: ""   
+
+probes:
+  enabled: true
+  frontend:
+    livenessPath: /livez
+    readinessPath: /readyz
+  api:
+    livenessPath: /livez
+    readinessPath: /readyz
+  webui:
+    livenessPath: /
+    readinessPath: /
+
+
+initContainers:
+  enabled: true
+
+resources:
+  enabled: false
+  webui: {}
+  api: {}
+  frontend: {}
+
+hpa:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 3
+  targetCPUUtilizationPercentage: 70
+
+ingress:
+  enabled: false
+  className: "nginx"
+  host: "todolist.local"
+
+networkPolicy:
+  enabled: false
+
+titleImage:
+  enabled: false
