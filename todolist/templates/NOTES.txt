@@ -1,0 +1,60 @@
+Todolist Helm chart deployed ✅
+
+Student name: {{ .Values.env.USER}}
+Release:   {{ .Release.Name }}
+Namespace: {{ .Release.Namespace }}
+
+--------------------------------------------------------------------------------
+1) REQUIRED VALUE (install/upgrade)
+--------------------------------------------------------------------------------
+You MUST provide a MariaDB root password on install/upgrade:
+
+  --set secret.rootPassword=<password>
+
+Example:
+  helm upgrade --install {{ .Release.Name }} <chart-path-or-repo> \
+    -n {{ .Release.Namespace }} --create-namespace \
+    --set secret.rootPassword="TempPass123!"
+
+--------------------------------------------------------------------------------
+2) What was deployed
+--------------------------------------------------------------------------------
+- MariaDB (StatefulSet + PVC)
+- Todo API
+- Vue UI
+- Flask WebUI
+- NGINX Ingress routing:
+    /        -> Vue UI
+    /todos   -> API
+    /webui   -> Flask UI
+
+--------------------------------------------------------------------------------
+3) Access (recommended on Minikube)
+--------------------------------------------------------------------------------
+This chart is designed to be accessed via Ingress.
+
+A) Ensure ingress controller exists (Minikube):
+  minikube addons enable ingress
+
+Verify:
+  kubectl get pods -n ingress-nginx
+
+B) Get an accessible base URL:
+  minikube service -n ingress-nginx ingress-nginx-controller --url
+
+C) Direct URLs (copy/paste after you get the base URL above):
+  BASE_URL=<output from the command above>
+
+  Vue UI:       BASE_URL/
+  API:          BASE_URL/todos
+  Flask WebUI:  BASE_URL/webui
+
+--------------------------------------------------------------------------------
+4) Uninstall / cleanup
+--------------------------------------------------------------------------------
+  helm uninstall {{ .Release.Name }} -n {{ .Release.Namespace }}
+
+(Optional) delete namespace:
+  kubectl delete ns {{ .Release.Namespace }}
+
+Done ✅

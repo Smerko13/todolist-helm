@@ -11,6 +11,7 @@ metadata:
 spec:
   ingressClassName: {{ .Values.ingress.className | quote }}
   rules:
+    {{- if .Values.ingress.host }}
     - host: {{ .Values.ingress.host | quote }}
       http:
         paths:
@@ -21,4 +22,15 @@ spec:
                 name: {{ include "todolist.frontendServiceName" . }}
                 port:
                   number: {{ .Values.service.frontend.port }}
+    {{- else }}
+    - http:
+        paths:
+          - path: /webui(/|$)(.*)
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: {{ include "todolist.frontendServiceName" . }}
+                port:
+                  number: {{ .Values.service.frontend.port }}
+    {{- end }}
 {{- end }}

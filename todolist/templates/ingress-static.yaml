@@ -8,6 +8,7 @@ metadata:
 spec:
   ingressClassName: {{ .Values.ingress.className | quote }}
   rules:
+    {{- if .Values.ingress.host }}
     - host: {{ .Values.ingress.host | quote }}
       http:
         paths:
@@ -18,4 +19,15 @@ spec:
                 name: {{ include "todolist.frontendServiceName" . }}
                 port:
                   number: {{ .Values.service.frontend.port }}
+    {{- else }}
+    - http:
+        paths:  
+          - path: /static
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "todolist.frontendServiceName" . }}
+                port:
+                  number: {{ .Values.service.frontend.port }}
+    {{- end }}
 {{- end }}

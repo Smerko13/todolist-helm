@@ -42,11 +42,14 @@ service:
 
 
 env:
-  # Required by professor
-  USER: "Smerkovich-Daniel"
+  USER: "Daniel-Smerkovich"
   MYSQL_HOST: "backend"
   MY_SQL_ROOT_PASSWORD: ""   
   API_BASE_URL: "/todos"
+
+secret:
+  rootPassword: "" 
+
 
 mysql:
   database: "todolist"
@@ -87,9 +90,9 @@ hpa:
   targetCPUUtilizationPercentage: 70
 
 ingress:
-  enabled: false
-  className: "nginx"
-  host: "todolist.local"
+  enabled: true
+  className: nginx
+  host: ""
 
 networkPolicy:
   enabled: false
