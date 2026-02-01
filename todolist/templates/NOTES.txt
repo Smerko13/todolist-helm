@@ -5,19 +5,7 @@ Release:   {{ .Release.Name }}
 Namespace: {{ .Release.Namespace }}
 
 --------------------------------------------------------------------------------
-1) REQUIRED VALUE (install/upgrade)
---------------------------------------------------------------------------------
-You MUST provide a MariaDB root password on install/upgrade:
-
-  --set secret.rootPassword=<password>
-
-Example:
-  helm upgrade --install {{ .Release.Name }} <chart-path-or-repo> \
-    -n {{ .Release.Namespace }} --create-namespace \
-    --set secret.rootPassword="TempPass123!"
-
---------------------------------------------------------------------------------
-2) What was deployed
+1) What was deployed
 --------------------------------------------------------------------------------
 - MariaDB (StatefulSet + PVC)
 - Todo API
@@ -29,7 +17,7 @@ Example:
     /webui   -> Flask UI
 
 --------------------------------------------------------------------------------
-3) Access (recommended on Minikube)
+2) Access (recommended on Minikube)
 --------------------------------------------------------------------------------
 This chart is designed to be accessed via Ingress.
 
@@ -39,22 +27,31 @@ A) Ensure ingress controller exists (Minikube):
 Verify:
   kubectl get pods -n ingress-nginx
 
+B) Wait for all resources to be ready 
+  kubectl get all
+
+  Do not procceed until everything is ready
+
 B) Get an accessible base URL:
   minikube service -n ingress-nginx ingress-nginx-controller --url
+
+  Choose the first URL, as it uses HTTP (Second one uses HTTPS and you will get a 400 error)
+
+  After running the command, leave the terminal open and dont dont interrupt the command
 
 C) Direct URLs (copy/paste after you get the base URL above):
   BASE_URL=<output from the command above>
 
-  Vue UI:       BASE_URL/
-  API:          BASE_URL/todos
-  Flask WebUI:  BASE_URL/webui
+  Vue UI:       BASE_URL/       -> Will get you to the VUE style app
+  API:          BASE_URL/todos  -> Will show you JSON formats of the current todos in the app
+  Flask WebUI:  BASE_URL/webui  -> Will show you the basic webui app
+
+  Paste the desired URL in your browser, to see the results!
 
 --------------------------------------------------------------------------------
 4) Uninstall / cleanup
 --------------------------------------------------------------------------------
   helm uninstall {{ .Release.Name }} -n {{ .Release.Namespace }}
 
-(Optional) delete namespace:
-  kubectl delete ns {{ .Release.Namespace }}
-
 Done ✅
+Thank you for a great semester, will remember you on the CKAD exam (and all other exams leading to the Kubeastronaut title)

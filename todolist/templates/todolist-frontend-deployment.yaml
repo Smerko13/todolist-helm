@@ -37,13 +37,11 @@ spec:
             - configMapRef:
                 name: {{ include "todolist.configMapName" . }}
           env:
-            # Flask app expects MYSQL_PASSWORD in many setups; set it from the root password secret.
             - name: MYSQL_PASSWORD
               valueFrom:
                 secretKeyRef:
                   name: {{ include "todolist.secretName" . }}
                   key: MYSQL_ROOT_PASSWORD
-            # keep compatibility with the course secret key too
             - name: MY_SQL_ROOT_PASSWORD
               valueFrom:
                 secretKeyRef:

@@ -19,6 +19,9 @@ images:
     tag: "11"
     pullPolicy: IfNotPresent
 
+namespace:
+  create: true
+
 replicaCount:
   webui: 1
   api: 1

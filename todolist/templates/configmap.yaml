@@ -6,6 +6,7 @@ metadata:
     {{- include "todolist.commonLabels" . | nindent 4 }}
 data:
   MYSQL_DB: {{ .Values.mysql.database | quote }}
+  MYSQL_DATABASE: {{ .Values.mysql.database | quote }}
   MYSQL_TABLE: {{ .Values.mysql.table | quote }}
   MYSQL_HOST: {{ include "todolist.dbServiceName" . | quote }}
   MYSQL_USER: {{ .Values.mysql.user | quote }}

@@ -1,0 +1,10 @@
+{{- if and .Values.namespace.create (ne .Release.Namespace "default") }}
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: {{ .Release.Namespace }}
+  annotations:
+    "helm.sh/resource-policy": keep
+  labels:
+    {{- include "todolist.commonLabels" . | nindent 4 }}
+{{- end }}

@@ -41,8 +41,8 @@ spec:
                   key: MYSQL_USER
             - name: MARIADB_PASSWORD
               valueFrom:
-                configMapKeyRef:
-                  name: {{ include "todolist.configMapName" . }}
+                secretKeyRef:
+                  name: {{ include "todolist.secretName" . }}
                   key: MYSQL_PASSWORD
           volumeMounts:
             - name: data
